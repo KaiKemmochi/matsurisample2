@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>お祭り役割</title>
+
+<style>
+body { font-family: sans-serif; margin:0; background:#f2f2f2;}
+header { background:#d32f2f; color:white; padding:15px; text-align:center; font-size:20px;}
+.container { padding:15px;}
+button { width:100%; margin:6px 0; padding:14px; font-size:17px; border-radius:10px; border:none; background:#1976d2; color:white;}
+button.active { background:#0d47a1;}
+input { width:100%; padding:12px; margin-top:10px; border-radius:10px; border:1px solid #ccc;}
+.result { margin-top:15px; padding:15px; background:white; border-radius:10px;}
+</style>
+</head>
+
+<body>
+
+<header>お祭り役割確認</header>
+
+<div class="container">
+
+<h3>① 日付</h3>
+<div id="dates"></div>
+
+<h3>② 名前検索</h3>
+<input type="text" id="searchBox" placeholder="名前入力">
+
+<div id="names"></div>
+
+<div class="result" id="result">選択すると表示されます</div>
+
+</div>
+
+<script>
+
+const names = [
+"相原","小宮山","吉野秀","青海","剣持","大木正","大木佳","藤井","池田",
+"長谷川","蟹江","友滝","寺本","岩崎","舘野","津田","稲垣","西島","大石",
+"倉田け","倉田ゆ","加藤父","加藤ひ","加藤 宏太郎","加藤 宏樹","吉野敏","鈴木","一木","清野"
+];
+
+const data = {
+"6-7":{"9:00":"神酒所","10:00":"清掃","11:00":"山車/買出し","13:00":"パイロン","15:00":"小御輿","20:00":"御霊入れ"},
+"6-8":{"8:00":"大神輿","9:00":"神酒所","14:00":"小御輿/山車/中神輿"},
+"6-9":{"9:00":"神輿/山車","13:00":"神輿","15:00":"大神輿","20:00":"御霊抜き"},
+"6-10":{"8:00":"清掃","9:00":"片付け"}
+};
+
+const dateLabels = {
+"6-7":"6/7（金）",
+"6-8":"6/8（土）",
+"6-9":"6/9（日）",
+"6-10":"6/10（月）"
+};
+
+let selectedDate=null;
+let selectedName=null;
+
+const dateDiv=document.getElementById("dates");
+
+Object.keys(dateLabels).forEach(d=>{
+ const btn=document.createElement("button");
+ btn.textContent=dateLabels[d];
+ btn.onclick=()=>{
+   selectedDate=d;
+   highlight(dateDiv,btn);
+   show();
+ };
+ dateDiv.appendChild(btn);
+});
+
+const nameDiv=document.getElementById("names");
+
+function renderNames(filter=""){
+ nameDiv.innerHTML="";
+ names.filter(n=>n.includes(filter)).forEach(n=>{
+   const btn=document.createElement("button");
+   btn.textContent=n;
+   btn.onclick=()=>{
+     selectedName=n;
+     highlight(nameDiv,btn);
+     show();
+   };
+   nameDiv.appendChild(btn);
+ });
+}
+
+renderNames();
+
+document.getElementById("searchBox").addEventListener("input",e=>{
+ renderNames(e.target.value);
+});
+
+function highlight(parent,target){
+ Array.from(parent.children).forEach(b=>b.classList.remove("active"));
+ target.classList.add("active");
+}
+
+function show(){
+ const result=document.getElementById("result");
+
+ if(!selectedDate||!selectedName)return;
+
+ let html=`<h3>${selectedName}（${dateLabels[selectedDate]}）</h3><ul>`;
+
+ Object.entries(data[selectedDate]).forEach(([time,val])=>{
+   html+=`<li>${time}：${val}</li>`;
+ });
+
+ html+="</ul>";
+
+ result.innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>
+``
